@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Элегантный Цифровой Сад</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* БАЗОВЫЕ НАСТРОЙКИ И ПЕРЕМЕННЫЕ */
+        :root {
+            --bg-color: #0f1011; /* Глубокий темный фон */
+            --text-main: #e2e0d8; /* Приглушенный светлый для текста */
+            --text-muted: #8a8a8a;
+            --accent: #d4af37; /* Приглушенное золото для акцентов */
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Скрываем стандартный курсор для всей страницы */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* КАСТОМНЫЙ КУРСОР */
+        .cursor-dot, .cursor-ring {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent);
+            transition: width 0.2s, height 0.2s;
+        }
+
+        .cursor-ring {
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            transition: width 0.3s, height 0.3s, background-color 0.3s;
+            /* Плавное следование за точкой реализуется через JS */
+        }
+
+        /* АНИМАЦИОННЫЙ ФОН (КАНВАС) */
+        #constellation-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* СКРЫТАЯ НАВИГАЦИЯ */
+        .menu-btn {
+            position: fixed;
+            top: 40px; right: 40px;
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            border: 1px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: border-color 0.3s;
+        }
+
+        .menu-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .menu-icon {
+            width: 20px; height: 2px;
+            background-color: var(--text-main);
+            position: relative;
+        }
+
+        .menu-icon::before, .menu-icon::after {
+            content: '';
+            position: absolute;
+            width: 20px; height: 2px;
+            background-color: var(--text-main);
+            left: 0;
+            transition: transform 0.3s;
+        }
+
+        .menu-icon::before { top: -6px; }
+        .menu-icon::after { top: 6px; }
+
+        /* ОСНОВНОЙ КОНТЕНТ И АСИММЕТРИЧНАЯ СЕТКА */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 5%;
+        }
+
+        header {
+            margin-bottom: 120px;
+            max-width: 600px;
+            animation: fadeIn 2s ease-out;
+        }
+
+        h1 {
+            font-family: var(--font-serif);
+            font-size: clamp(3rem, 5vw, 5rem);
+            font-weight: 400;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-family: var(--font-sans);
+            font-weight: 300;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Сетка Цифрового Сада */
+        .garden-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 40px;
+        }
+
+        .node-card {
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+            transition: transform 0.4s, background 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .node-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .node-card h2 {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            margin-bottom: 15px;
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        .node-date {
+            font-size: 0.8rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        /* Асимметрия карточек */
+        .node-large { grid-column: span 8; grid-row: span 2; }
+        .node-medium { grid-column: span 4; }
+        .node-wide { grid-column: span 6; }
+        .node-small { grid-column: span 3; }
+
+        /* Медиа-запросы для мобильных */
+        @media (max-width: 900px) {
+            .garden-grid { display: flex; flex-direction: column; }
+            .menu-btn { top: 20px; right: 20px; }
+            * { cursor: auto; } /* Возвращаем курсор на мобильных */
+            .cursor-dot, .cursor-ring { display: none; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <canvas id="constellation-bg"></canvas>
+
+    <div class="menu-btn" id="menuToggle">
+        <div class="menu-icon"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Цифровой Сад</h1>
+            <p class="subtitle">Место, где идеи растут, ветвятся и соединяются в нелинейные концепции. Исследуйте фрагменты мыслей.</p>
+        </header>
+
+        <main class="garden-grid">
+            <article class="node-card node-large">
+                <span class="node-date">Идея 001</span>
+                <h2>Эстетика распада</h2>
+                <p>В этом эссе мы исследуем, как цифровой минимализм соотносится с природными текстурами. Почему шум на фотографии делает её более настоящей, а идеальный градиент вызывает чувство искусственности? Здесь начинается наше исследование визуального восприятия...</p>
+            </article>
+
+            <article class="node-card node-medium">
+                <span class="node-date">Заметка 002</span>
+                <h2>Локальный манифест</h2>
+                <p>Малый бизнес не должен быть скучным. Элегантность кроется в деталях: от текстуры визитки до правильного шрифта на ценнике.</p>
+            </article>
+
+            <article class="node-card node-medium">
+                <span class="node-date">Проект 003</span>
+                <h2>Свет и тень</h2>
+                <p>Интерактивная галерея экспериментов с типографикой и негативным пространством.</p>
+            </article>
+
+            <article class="node-card node-wide">
+                <span class="node-date">Архив 004</span>
+                <h2>Связи между узлами</h2>
+                <p>Как работает человеческая память? Она напоминает это созвездие на фоне. Одна мысль цепляется за другую, создавая сложную паутину ассоциаций, которую невозможно выстроить в прямую линию.</p>
+            </article>
+
+            <article class="node-card node-wide">
+                <span class="node-date">Идея 005</span>
+                <h2>Форма следует за эмоцией</h2>
+                <p>Отказ от привычных паттернов навигации заставляет пользователя замедлиться и начать осознанно потреблять визуальный контент.</p>
+            </article>
+            
+            </main>
+    </div>
+
+    <script>
+        // 1. ЛОГИКА КАСТОМНОГО КУРСОРA
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorRing = document.querySelector('.cursor-ring');
+        let mouseX = 0, mouseY = 0;
+        let ringX = 0, ringY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // Точка двигается мгновенно
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+        });
+
+        // Плавная анимация кольца (lerp)
+        function animateCursor() {
+            let distX = mouseX - ringX;
+            let distY = mouseY - ringY;
+            
+            ringX = ringX + (distX * 0.15); // Скорость следования
+            ringY = ringY + (distY * 0.15);
+            
+            cursorRing.style.left = ringX + 'px';
+            cursorRing.style.top = ringY + 'px';
+            
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Изменение курсора при наведении на кликабельные элементы
+        const interactables = document.querySelectorAll('.node-card, .menu-btn');
+        interactables.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorDot.style.transform = 'translate(-50%, -50%) scale(2)';
+                cursorRing.style.width = '50px';
+                cursorRing.style.height = '50px';
+                cursorRing.style.backgroundColor = 'rgba(212, 175, 55, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
+                cursorRing.style.width = '30px';
+                cursorRing.style.height = '30px';
+                cursorRing.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // 2. ЛОГИКА АНИМИРОВАННОГО ФОНА (СОЗВЕЗДИЯ)
+        const canvas = document.getElementById('constellation-bg');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let particles = [];
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(226, 224, 216, 0.5)';
+                ctx.fill();
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                if(this.x < 0 || this.x > canvas.width) this.vx = -this.vx;
+                if(this.y < 0 || this.y > canvas.height) this.vy = -this.vy;
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            // Количество частиц зависит от ширины экрана
+            let numParticles = (canvas.width * canvas.height) / 15000;
+            for(let i = 0; i < numParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for(let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                
+                // Рисуем линии между близкими точками
+                for(let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if(distance < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(212, 175, 55, ${1 - distance/120})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+
+        initParticles();
+        animateCanvas();
+    </script>
+</body>
+</html>
